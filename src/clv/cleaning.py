@@ -35,6 +35,9 @@ class CleaningConfig:
     country: str | None = "United Kingdom"
     max_line_quantity: int = 10_000
     max_line_revenue: float = 10_000.0
+    #: If set, only cancellations dated before this moment are netted against purchases: the
+    #: data as it was known then. Later cancellations are dropped without netting.
+    returns_known_before: str | None = None
 
 
 def _net_returns(purchases: pd.DataFrame, cancels: pd.DataFrame) -> tuple[np.ndarray, dict]:
@@ -94,12 +97,19 @@ def clean_transactions(
     is_cancel = df["InvoiceNo"].astype(str).str.startswith("C").to_numpy()
     cancels = df[is_cancel]
     df = df[~is_cancel]
+    not_yet_known = 0
+    if cfg.returns_known_before is not None:
+        known = (cancels["InvoiceDate"] < pd.Timestamp(cfg.returns_known_before)).to_numpy()
+        not_yet_known = int((~known).sum())
+        cancels = cancels[known]
     is_purchase = df["Quantity"].to_numpy() > 0
     net_qty, net = _net_returns(df[is_purchase], cancels)
+    as_of = (f"; {not_yet_known} cancellations dated {cfg.returns_known_before} or later are "
+             "not netted" if cfg.returns_known_before is not None else "")
     log("cancellations", n, len(df),
         f"invoices starting with 'C'; each line netted against the latest earlier purchase of "
         f"the same customer and StockCode: {net['full']} full returns, {net['partial']} partial, "
-        f"{net['unmatched']} unmatched (bought before Dec 2010 or a different quantity)")
+        f"{net['unmatched']} unmatched (bought before Dec 2010 or a different quantity){as_of}")
 
     n = len(df)
     qty = df["Quantity"].to_numpy(dtype=np.int64).copy()

@@ -1,6 +1,7 @@
 import json
 
 import numpy as np
+import pytest
 
 from clv.pipeline import run
 from clv.synthetic import make_transactions
@@ -24,6 +25,11 @@ def test_pipeline_end_to_end_on_synthetic_transactions(tmp_path):
     tx = main["holdout_transactions"]["bgnbd"]
     assert np.isfinite(tx["mae"]) and tx["pearson"] > 0.3
     assert 0.1 <= main["top_decile_revenue_capture"]["bgnbd_gg_clv"] <= 1.0
+    check = metrics["returns_lookahead_check"]["main"]
+    assert check["all_returns"]["transactions_mae"]["bgnbd"] == pytest.approx(
+        main["holdout_transactions"]["bgnbd"]["mae"])
+    assert (check["calibration_revenue"]["returns_known_at_split"]
+            >= check["calibration_revenue"]["all_returns"])
     business = metrics["full_data_model"]
     assert sum(t["customers"] for t in business["value_tiers"]) == business["n_customers"]
     assert abs(sum(s["clv_share"] for s in business["segments"]) - 1.0) < 1e-4  # 6-dp rounding

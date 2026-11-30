@@ -363,10 +363,15 @@ tests/             50 pytest tests (numerical integration, mpmath, Monte Carlo, 
   spend a little more per order, which Gamma-Gamma ignores.
 - **Assumed economics.** The 25% margin and 10% discount rate are placeholders; there is no cost,
   returns-handling or marketing-cost data. Rankings do not depend on them, money amounts do.
-- **Return netting looks ahead.** Cancellations are netted against earlier purchases over the
-  whole file, before the calibration/holdout split, so cancellations dated in the holdout change a
-  small share of calibration-period revenue. That is information from the future; netting after
-  the split would remove it.
+- **Return netting looks ahead; measured, it does not change the results.** Cancellations are
+  netted against earlier purchases over the whole file, before the split, so a purchase made in
+  calibration and cancelled in the holdout is already reduced. `make run` repeats both validations
+  with only the cancellations dated before the split (3,157 later ones are left out in the main
+  split, 5,077 in the summer one). Calibration revenue rises by 0.29% and 0.43%. In the main
+  split the BG/NBD transaction MAE moves from 0.9309 to 0.9311, the revenue MAE from GBP 533.2 to
+  533.4 and the top-decile capture from 0.5326 to 0.5330; in neither split does a model change
+  place against the baselines. The numbers are under `returns_lookahead_check` in
+  [`reports/metrics.json`](reports/metrics.json).
 - **Wholesale accounts dominate error metrics.** The five largest customers spent GBP 63k-260k
   each over the year and drive the revenue RMSE; rank metrics (Spearman, capture) are more robust.
 

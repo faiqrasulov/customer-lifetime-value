@@ -58,3 +58,16 @@ def test_all_countries_and_return_must_not_precede_purchase(raw):
     assert "country" not in [s["step"] for s in steps]
     assert 10 in clean.loc[clean["StockCode"] == "85123A", "Quantity"].tolist()
     assert "France" in set(clean["Country"])
+
+
+def test_returns_known_before_ignores_later_cancellations(raw):
+    """Cancellations dated at or after the cut-off are dropped without netting."""
+    cut = "2011-03-01 10:30"  # after the purchases, before the two returns one hour later
+    clean, steps = clean_transactions(raw, CleaningConfig(returns_known_before=cut))
+    qty = dict(zip(clean["StockCode"], clean["Quantity"], strict=True))
+    assert qty["85123A"] == 10  # the full return is not known yet
+    assert qty["71053"] == 6    # nor is the partial one
+    removed = {s["step"]: s["removed"] for s in steps}
+    assert removed["cancellations"] == 3 and removed["fully_returned"] == 0
+    # with every return known, the default result is unchanged
+    assert set(clean_transactions(raw)[0]["StockCode"]) == {"71053", "15056BL"}

@@ -206,6 +206,44 @@ def validate(daily: pd.DataFrame, split: Split, assumptions: ValueAssumptions,
     return result
 
 
+def returns_lookahead_check(raw: pd.DataFrame, daily: pd.DataFrame, split: Split,
+                            assumptions: ValueAssumptions) -> dict:
+    """Does netting returns over the whole file leak holdout information into calibration?
+
+    The main validation nets every cancellation in the file before splitting, so a purchase made
+    in calibration and cancelled in the holdout is already reduced. Here the calibration period
+    is rebuilt with only the cancellations dated before the split (what was known then), the
+    holdout outcomes stay as they are, and the validation is repeated.
+    """
+    cut = pd.Timestamp(split.calibration_end)
+    as_known, steps = clean_transactions(
+        raw, CleaningConfig(returns_known_before=split.calibration_end))
+    known = daily_transactions(as_known)
+    rebuilt = (pd.concat([known[known["date"] < cut], daily[daily["date"] >= cut]])
+               .sort_values(["customer", "date"]).reset_index(drop=True))
+    variants = {"all_returns": validate(daily, split, assumptions),
+                "returns_known_at_split": validate(rebuilt, split, assumptions)}
+    revenue = {"all_returns": float(daily.loc[daily["date"] < cut, "spend"].sum()),
+               "returns_known_at_split": float(known.loc[known["date"] < cut, "spend"].sum())}
+    out: dict = {
+        "split": split.name,
+        "calibration_revenue": {
+            **revenue,
+            "difference_pct": 100.0 * (revenue["returns_known_at_split"] / revenue["all_returns"]
+                                       - 1.0)},
+        "cancellation_step": next(s["note"] for s in steps if s["step"] == "cancellations"),
+    }
+    for name, v in variants.items():
+        out[name] = {
+            "n_customers": v["n_customers"],
+            "transactions_mae": {k: m["mae"] for k, m in v["holdout_transactions"].items()},
+            "revenue_mae": {k: m["mae"] for k, m in v["holdout_revenue"].items()},
+            "revenue_total_error_pct": v["holdout_revenue"]["bgnbd_gg"]["total_error_pct"],
+            "top_decile_revenue_capture": v["top_decile_revenue_capture"],
+        }
+    return out
+
+
 def business_view(daily: pd.DataFrame, assumptions: ValueAssumptions) -> dict:
     """Refit on all data and score every customer for the next 12 months."""
     summary = customer_summary(daily, DATA_END)
@@ -326,9 +364,10 @@ def run(data_home: str | Path = "data", out: str | Path = "reports",
         raw = load_online_retail(data_home)
     clean, steps = clean_transactions(raw, CleaningConfig())
     clean_all, steps_all = clean_transactions(raw, CleaningConfig(country=None))
-    del raw
     clean.to_parquet(Path(data_home) / "online_retail_clean_uk.parquet", index=False)
     daily = daily_transactions(clean)
+    lookahead = {s.name: returns_lookahead_check(raw, daily, s, assumptions) for s in SPLITS}
+    del raw
     daily_all = daily_transactions(clean_all)
 
     validation = {s.name: validate(daily, s, assumptions, details=(s.name == "main"))
@@ -355,6 +394,7 @@ def run(data_home: str | Path = "data", out: str | Path = "reports",
                         "monthly_discount_rate": assumptions.monthly_discount_rate,
                         "time_unit": "week", "transaction": "customer purchase day"},
         "validation": validation,
+        "returns_lookahead_check": lookahead,
         "full_data_model": business,
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
                         "scipy": scipy.__version__, "pandas": pd.__version__},

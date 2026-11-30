@@ -1131,6 +1131,106 @@
       ]
     }
   },
+  "returns_lookahead_check": {
+    "main": {
+      "split": "main",
+      "calibration_revenue": {
+        "all_returns": 4150939.19,
+        "returns_known_at_split": 4163048.6,
+        "difference_pct": 0.291727
+      },
+      "cancellation_step": "invoices starting with 'C'; each line netted against the latest earlier purchase of the same customer and StockCode: 1614 full returns, 2992 partial, 1142 unmatched (bought before Dec 2010 or a different quantity); 3157 cancellations dated 2011-09-10 or later are not netted",
+      "all_returns": {
+        "n_customers": 3028,
+        "transactions_mae": {
+          "bgnbd": 0.930874,
+          "historical_rate": 0.902823,
+          "rfm_cell_mean": 1.024028
+        },
+        "revenue_mae": {
+          "bgnbd_gg": 533.238576,
+          "historical_rate": 504.306484,
+          "rfm_cell_mean": 648.074596
+        },
+        "revenue_total_error_pct": -41.694089,
+        "top_decile_revenue_capture": {
+          "bgnbd_gg_clv": 0.532625,
+          "rfm_score": 0.460865,
+          "past_spend": 0.534798,
+          "oracle": 0.646933
+        }
+      },
+      "returns_known_at_split": {
+        "n_customers": 3028,
+        "transactions_mae": {
+          "bgnbd": 0.931067,
+          "historical_rate": 0.903096,
+          "rfm_cell_mean": 1.024497
+        },
+        "revenue_mae": {
+          "bgnbd_gg": 533.398495,
+          "historical_rate": 504.815776,
+          "rfm_cell_mean": 649.285813
+        },
+        "revenue_total_error_pct": -41.477369,
+        "top_decile_revenue_capture": {
+          "bgnbd_gg_clv": 0.532968,
+          "rfm_score": 0.460965,
+          "past_spend": 0.534798,
+          "oracle": 0.646933
+        }
+      }
+    },
+    "summer": {
+      "split": "summer",
+      "calibration_revenue": {
+        "all_returns": 2744035.89,
+        "returns_known_at_split": 2755710.85,
+        "difference_pct": 0.425467
+      },
+      "cancellation_step": "invoices starting with 'C'; each line netted against the latest earlier purchase of the same customer and StockCode: 1028 full returns, 1865 partial, 935 unmatched (bought before Dec 2010 or a different quantity); 5077 cancellations dated 2011-06-11 or later are not netted",
+      "all_returns": {
+        "n_customers": 2541,
+        "transactions_mae": {
+          "bgnbd": 0.806068,
+          "historical_rate": 0.754786,
+          "rfm_cell_mean": 0.968926
+        },
+        "revenue_mae": {
+          "bgnbd_gg": 378.99457,
+          "historical_rate": 336.531507,
+          "rfm_cell_mean": 581.004421
+        },
+        "revenue_total_error_pct": -5.379992,
+        "top_decile_revenue_capture": {
+          "bgnbd_gg_clv": 0.565016,
+          "rfm_score": 0.468104,
+          "past_spend": 0.565468,
+          "oracle": 0.664237
+        }
+      },
+      "returns_known_at_split": {
+        "n_customers": 2541,
+        "transactions_mae": {
+          "bgnbd": 0.806055,
+          "historical_rate": 0.75444,
+          "rfm_cell_mean": 0.968688
+        },
+        "revenue_mae": {
+          "bgnbd_gg": 379.442238,
+          "historical_rate": 336.916018,
+          "rfm_cell_mean": 582.878221
+        },
+        "revenue_total_error_pct": -4.845106,
+        "top_decile_revenue_capture": {
+          "bgnbd_gg_clv": 0.563962,
+          "rfm_score": 0.468176,
+          "past_spend": 0.565216,
+          "oracle": 0.664237
+        }
+      }
+    }
+  },
   "full_data_model": {
     "as_of": "2011-12-10",
     "n_customers": 3909,
@@ -1420,5 +1520,5 @@
     "scipy": "1.13.1",
     "pandas": "2.2.2"
   },
-  "runtime_seconds": 3.2
+  "runtime_seconds": 5.4
 }
