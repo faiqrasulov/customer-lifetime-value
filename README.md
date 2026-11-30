@@ -302,7 +302,7 @@ git clone https://github.com/faiqrasulov/customer-lifetime-value.git
 cd customer-lifetime-value
 make install   # pip install -e ".[dev]"
 make run       # downloads 23 MB once, then: metrics.json, segments.csv, figures (~40 s first run, ~6 s cached)
-make test      # 50 tests, ~3 s, no network
+make test      # 51 tests, ~3 s, no network
 ```
 
 `make install` takes the newest compatible packages. To reproduce the committed `reports/`, use
